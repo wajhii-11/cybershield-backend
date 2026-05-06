@@ -5,16 +5,31 @@ from transformers import AutoTokenizer, BertForSequenceClassification
 import torch
 from googleapiclient.discovery import build
 import re
+import os
+import gdown
 
 app = Flask(__name__)
 CORS(app)
 
-MODEL_PATH = Path(__file__).parent / "cybershield_model-20260419T133042Z-3-001" / "cybershield_model"
 YOUTUBE_API_KEY = "AIzaSyD1DXf06bp3QNfAYpb1KRHz27V0VfQHsxM"
 
+# Google Drive folder ID
+DRIVE_FOLDER_ID = "1QowCBygfWWFdwInth7g2HPgnGhk3Y80J"
+MODEL_PATH = Path("cybershield_model")
+
+def download_model():
+    if not MODEL_PATH.exists() or not any(MODEL_PATH.iterdir()):
+        print("Downloading model from Google Drive...")
+        MODEL_PATH.mkdir(exist_ok=True)
+        url = f"https://drive.google.com/drive/folders/{DRIVE_FOLDER_ID}"
+        gdown.download_folder(url, output=str(MODEL_PATH), quiet=False, use_cookies=False)
+        print("Model downloaded!")
+    else:
+        print("Model already exists, skipping download.")
+
+download_model()
+
 print("Loading model...")
-print("Model path:", MODEL_PATH)
-# Apna hi tokenizer.json use karo — bert-base-multilingual-cased nahi
 tokenizer = AutoTokenizer.from_pretrained(str(MODEL_PATH))
 model = BertForSequenceClassification.from_pretrained(str(MODEL_PATH), ignore_mismatched_sizes=True)
 model.eval()
